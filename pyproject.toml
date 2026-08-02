@@ -9,19 +9,19 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "typer>=0.12",
-    "pyyaml>=6.0",
-    "flask>=3.0",
-    "searxng @ git+https://github.com/searxng/searxng",
-    "crawl4ai",
-    "openai>=1.40",
+    "typer==0.26.3",
+    "pyyaml==6.0.3",
+    "flask==3.1.3",
+    "searxng",
+    "crawl4ai==0.8.7",
+    "openai==2.52.0",
 ]
 
 [project.scripts]
 sift = "sift.cli:app"
 
 [build-system]
-requires = ["uv_build>=0.11.3,<0.12.0"]
+requires = ["uv_build==0.12.1"]
 build-backend = "uv_build"
 
 [tool.uv]
@@ -30,31 +30,39 @@ build-backend = "uv_build"
 # so we force the searxng-required version across the workspace.
 override-dependencies = ["lxml==6.1.1"]
 
+# searxng has zero git tags and zero GitHub releases — the version string
+# (2026.6.2+e964708c0) is generated at build time from commit date + hash.
+# A SHA is the only pin that exists. Keep in sync with install.sh SXNG_REV.
+[tool.uv.sources]
+searxng = { git = "https://github.com/searxng/searxng", rev = "e964708c004102ef20f9c80450169cd1a2d53f2c" }
+
 [tool.uv.extra-build-dependencies]
 searxng = [
-    "msgspec",
-    "pyyaml",
-    "typing_extensions",
-    "babel",
-    "flask",
-    "flask-babel",
-    "jinja2",
-    "lxml",
-    "pygments",
-    "python-dateutil",
-    "httpx[http2]",
-    "httpx-socks[asyncio]",
-    "valkey",
-    "markdown-it-py",
-    "typer",
-    "isodate",
-    "whitenoise",
-    "certifi",
+    "msgspec==0.21.1",
+    "pyyaml==6.0.3",
+    "typing_extensions==4.15.0",
+    "babel==2.18.0",
+    "flask==3.1.3",
+    "flask-babel==4.0.0",
+    "jinja2==3.1.6",
+    "lxml==6.1.1",
+    "pygments==2.20.0",
+    "python-dateutil==2.9.0.post0",
+    "httpx[http2]==0.28.1",
+    "httpx-socks[asyncio]==0.10.0",
+    "sniffio==1.3.1",
+    "valkey==6.1.1",
+    "markdown-it-py==4.2.0",
+    "typer==0.26.3",
+    "isodate==0.7.2",
+    "whitenoise==6.12.0",
+    "certifi==2026.5.20",
+    "setuptools==83.0.0",
 ]
 
 [dependency-groups]
 dev = [
-    "pytest>=8.0",
+    "pytest==9.1.1",
 ]
 
 [tool.uv_build]

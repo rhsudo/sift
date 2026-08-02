@@ -4,9 +4,12 @@ __pycache__/
 build/
 dist/
 wheels/
+browsers/
 *.egg-info
 
 # Virtual environments
 .venv
 goals
 !skills
+.pi/chain-runs/
+.agents

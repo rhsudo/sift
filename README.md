@@ -23,9 +23,15 @@ Checks for [uv](https://astral.sh/uv), installs it if missing, then runs
 
 ```sh
 cd sift
-uv sync
+uv sync --locked     # --locked fails fast if the lockfile is stale
 uv run sift --help   # no install needed, runs from the checkout
 ```
+
+**Offline install (from release bundle):**
+
+Download the `sift-<version>-offline-<platform>.tar.gz` release artifact, extract,
+and run `bash install-offline.sh`. No network required at install time. The
+bundle includes all Python wheels and a Chromium browser snapshot.
 
 ## Usage
 
@@ -220,6 +226,45 @@ uv run pytest
 Tests are in `tests/` and use pytest. The test suite includes unit tests for the
 research loop, writer, actions, embeddings, persistence, TUI, domain filters, and
 CLI help output.
+
+## Dependency policy
+
+Every dependency is pinned exactly (`==`) in `pyproject.toml` and `uv.lock` is
+committed and authoritative. `uv sync --locked` in CI (or locally) fails fast if
+the lockfile is stale.
+
+- **searxng** is pinned by commit SHA (`e964708c0…`) because it has no tags or
+  PyPI releases. The SHA is declared in `[tool.uv.sources]` and kept in sync
+  with `install.sh`.
+- **crawl4ai** is pinned at `0.8.7`.
+- The `lxml==6.1.1` override-dependency is deliberate: crawl4ai 0.8.7 requires
+  `lxml~=5.3` but searxng requires `==6.1.1`; both use only stable lxml APIs.
+- Build-time deps (the 19 `extra-build-dependencies` for searxng) are also pinned
+  to exact versions, matching searxng's `requirements.txt` at the pinned commit.
+- **Pins move only for security fixes, not for features.** This tool is
+  feature-complete for its author; a newer dependency buys nothing and risks
+  breakage. To upgrade one anyway: `uv lock --upgrade-package <pkg>`, never bare
+  `uv lock --upgrade` (it moves searxng off its pinned SHA).
+- **Restore path:** If PyPI or the searxng repo becomes unreachable, install from
+  the offline release bundle (`install-offline.sh`) rather than from source. The
+  bundle is the durable artifact; git history is not.
+- **Known limits:** The offline bundle is platform-specific (macOS arm64 in the
+  current build). sift still requires network at *runtime* — it is a web research
+  tool. **SearXNG engines are scrapers and will rot** as target sites change
+  markup; pinning keeps sift *installing and running*, not every engine
+  *returning results*.
+
+## CI (proposed)
+
+No CI exists in this repo. To enforce lockfile reproducibility, add a workflow
+that runs:
+
+```sh
+uv sync --locked --all-groups
+uv run --locked pytest
+```
+
+This turns the lockfile from a convention into an enforced invariant.
 
 ## License
 
