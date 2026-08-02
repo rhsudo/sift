@@ -4,14 +4,16 @@
 #   curl -LsSf https://raw.githubusercontent.com/roberthamel/sift/main/install.sh | bash
 set -euo pipefail
 
-REPO="https://github.com/roberthamel/sift"
+# Private repo — SSH required (curl|bash only works on a host with the deploy key).
+# Use ssh:// URL form: `git+ssh://` is what uv pip accepts (scp-style git@host:path fails).
+REPO="ssh://git@github.com/rhsudo/sift.git"
 SXNG_REPO="https://github.com/searxng/searxng"
 # Pinned searxng commit — keep in sync with pyproject.toml [tool.uv.sources].
 # SearxNG has zero git tags; this SHA is the only stable pin that exists.
 SXNG_REV="e964708c004102ef20f9c80450169cd1a2d53f2c"
 # Pinned sift commit — update when cutting a release. No git tags yet; pin to
 # the latest known-good commit so install.sh doesn't drift to unreleased code.
-SIFT_REV="b660902019117162eb2077d70bfeaed293f4ef0b"
+SIFT_REV="225f65c4cace267ce086696687f4ab726bca825d"
 SIFT_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/sift"
 TOOL_BIN="${HOME}/.local/bin"
 
